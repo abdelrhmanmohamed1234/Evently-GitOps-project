@@ -1,0 +1,52 @@
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: ./apps/frontend/Dockerfile
+    container_name: evently-frontend
+    ports:
+      - "3002:80"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./apps/backend/Dockerfile
+    container_name: evently-backend
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://test:test@postgres:5432/areeb_db
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+      JWT_SECRET: super-secret-key
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: evently-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: areeb_db
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: evently-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
+
+
